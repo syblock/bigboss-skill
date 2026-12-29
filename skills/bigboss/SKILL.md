@@ -1,6 +1,6 @@
 ---
 name: bigboss
-description: Use when the user types /bigboss (formerly /orchestrate, /maestro), asks for "coordinator mode", or wants you to be the PM who manages leads, workers and QA testers across a large multi-phase programming project (backend+frontend, several repos, many tasks) instead of coding it yourself.
+description: Use when the user types /bigboss, asks for "coordinator mode", or wants you to be the PM who manages leads, workers and QA testers across a large multi-phase programming project (backend+frontend, several repos, many tasks) instead of coding it yourself.
 disable-model-invocation: true
 argument-hint: "<goal or spec/plan path> [leads=<model> workers=<model> qa=<model>]"
 ---
@@ -23,7 +23,7 @@ Templates for briefs and reports: [templates.md](templates.md). Read it before y
 3. **Repos.** Note each repo, its own `CLAUDE.md`/rules, and tooling that changes how children work. Each is a conditional you copy into briefs:
    - knowledge-graph tool (e.g. `graphify-out/`) → query it before grep or source reads; update it after code changes.
    - shared dev DB / docker stack → migration policy: next free number checked right before writing, additive only, validate and apply before committing code that uses it. Undeployed migrations may be edited or merged in dev if the editor reconciles the dev DB by hand, proves migrate status clean and the app runs, and keeps files clean for a fresh in-order production run; never edit one already deployed to production.
-     Never run schema-rebuild/destructive DB commands (create/install/drop/truncate/schema loads) against the shared dev DB; scratch DBs only through the project's supported override, verifying the target DB name first. Env-var overrides may be ignored by the app config (a real incident wiped a dev DB that way).
+     Never run schema-rebuild/destructive DB commands (create/install/drop/truncate/schema loads) against the shared dev DB; scratch DBs only through the project's supported override, verifying the target DB name first. Env-var overrides may be ignored by the app config.
    - "no slow full builds" rule → name the cheap verification commands (lint, targeted tests, typecheck on touched files).
    - mirrored logic across repos (e.g. a PHP helper and a TS util over one shared fixture) → change both with their tests.
    - i18n/RTL/theme rules → child must cover every locale, direction, viewport.
@@ -59,7 +59,7 @@ Templates for briefs and reports: [templates.md](templates.md). Read it before y
 - **File ownership.** Never two writers on one file. Hot shared files (locale files, central config, menus, route tables) are serialized: one owner at a time, named in the board.
 - **Git.** Commit per repo conventions (default: directly on the main branch if the repo does that), each repo separately, stage only your own paths (never `git add -A`), never reset/stash/revert others' work, never push unless the brief says so, never publish packages. Tag-push release is only OK where the user said so.
 - **Verify before relaying.** Children report; you do not read child threads. Before relaying or recording a claim, spot-check cheaply (`git log`, `git show --stat`, grep, curl the endpoint). Evidence before claims.
-- **Least-privilege check before QA.** A lead whose screen is gated by a new permission calls every endpoint that screen uses, reused ones included, as a user who holds only that permission. (A real build shipped an attendance page whose employee list, an existing endpoint, was empty for the new role.)
+- **Least-privilege check before QA.** A lead whose screen is gated by a new permission calls every endpoint that screen uses, reused ones included, as a user who holds only that permission.
 - **Prepare QA.** Before the first round: a lead creates one login per role in a test tenant and writes them to a gitignored file; you start the dev server so it outlives the QA agent. QA agents then spend nothing on setup.
 - **QA loop: code first, browser for picked cases.** Most checking is done from the code: read the diffs against the spec, trace permissions and data paths, run targeted tests, call endpoints by script. The browser is for a hand-picked list you write into the QA brief: the main flow of each feature, pages with new or risky UI, and what only a browser shows (layout, direction, hydration, real upload or download, background progress). Never every page times every role, locale and viewport; spot-check those.
   - **Read the logs, server and browser.** After each picked flow check the browser console and failed requests (after a full reload too) and the server logs (application, PHP or framework error log, container and worker or cron output). Log hydration mismatches, unresolved components, Vue warnings, uncaught errors, failed requests and server errors or warnings as defects, even when the screen looked right.
